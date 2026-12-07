@@ -1,6 +1,6 @@
 # The plugin releases on its own, like the engine it depends on:
 #   just release [patch|minor|major|X.Y.Z]   the version on main, pushed for CI to check
-#   just publish                             once CI has passed: tag and GitHub release, which Obsidian reads
+#   just publish                             once CI has passed: build, smoke, tag and GitHub release, which Obsidian reads
 
 default:
     @just --list
@@ -29,8 +29,22 @@ release bump='patch': _on-origin-main
     echo "✓ main carries $V. Next, once CI has passed on it:  just publish"
 
 # Build the release on main and ship it. Each step is skipped once done, so a failed run is simply run again.
-publish: _on-origin-main build
+publish: _on-origin-main build smoke
     ./scripts/publish.sh "$(node -p "require('./manifest.json').version")"
+
+# The built main.js inside a real Obsidian (its own instance, a throwaway vault), in the light and dark theme. Opens a window.
+smoke:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    BIN="${OBSIDIAN_BIN:-/Applications/Obsidian.app/Contents/MacOS/Obsidian}"
+    if [ ! -x "$BIN" ]; then
+        echo "· skipping smoke: Obsidian is not installed ($BIN)"; exit 0
+    fi
+    [ -f main.js ] || { echo "main.js is missing: run 'just build'." >&2; exit 1; }
+    # The spec kills its instance; this covers an interrupted run. The pattern
+    # names only the smoke's temp dirs, never your own Obsidian.
+    trap "pkill -f 'user-data-dir=.*/vithanco-obsidian-smoke-' || true" EXIT
+    npx playwright test -c smoke/playwright.config.js
 
 _on-origin-main:
     #!/usr/bin/env bash
