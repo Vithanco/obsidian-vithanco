@@ -1,6 +1,6 @@
 import { ConsoleStdout, File, OpenFile, PreopenDirectory, WASI } from '@bjorn3/browser_wasi_shim';
-import { instantiate, MODULE_PATH, type WASI as EngineWASI } from 'vgraph-engine';
-import gzippedWasm from '../VGraphWasm.wasm';
+import { instantiate, MODULE_PATH, type WASI as EngineWASI } from '@vithanco/vgraph/Package/instantiate.js';
+import gzippedWasm from '@vithanco/vgraph/Package/VGraphWasm.wasm';
 
 export type RenderVGL = (vgl: string, darkMode?: boolean) => Promise<string>;
 

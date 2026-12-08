@@ -1,5 +1,5 @@
 // The version lives in three files Obsidian and npm read; versions.json also maps
-// it to the minimum app it needs. Shared by release.sh and the bump PR in CI.
+// it to the minimum app it needs. Used by `just release`.
 import fs from 'node:fs';
 
 const version = process.argv[2];

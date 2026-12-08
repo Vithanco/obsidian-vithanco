@@ -22,6 +22,6 @@ export default defineConfig([
         },
     },
     {
-        ignores: ['main.js', 'main.js.map', 'node_modules/**', 'vendor/**'],
+        ignores: ['main.js', 'main.js.map', 'node_modules/**'],
     },
 ]);
