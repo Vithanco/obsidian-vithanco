@@ -99,6 +99,7 @@ test.describe.configure({ mode: 'serial' });
 
 let workDir, userData, child, page;
 const pageErrors = [];
+const fetched = [];
 
 test.beforeAll(async () => {
   workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vithanco-obsidian-smoke-'));
@@ -108,6 +109,7 @@ test.beforeAll(async () => {
   const browser = await connect(port);
   page = await obsidianWindow(browser);
   page.on('pageerror', (e) => pageErrors.push(e.message));
+  page.on('request', (r) => { if (/^https?:/.test(r.url())) fetched.push(r.url()); });
   await page.waitForFunction(() => window.app?.workspace?.layoutReady, null, { timeout: 60_000 });
 
   // A new vault that ships plugins asks before running them.
@@ -368,6 +370,14 @@ test('rendering writes nothing to the console', async () => {
     page.off('console', listen);
   }
   expect(logged).toEqual([]);
+});
+
+test('diagrams are drawn in the DM Sans the plugin carries, with nothing fetched', async () => {
+  await renderIn('moonstone');
+  const loaded = () => page.evaluate(() => [...document.fonts]
+    .filter((f) => /^["']?DM Sans["']?$/.test(f.family) && f.status === 'loaded').length);
+  await expect.poll(loaded).toBeGreaterThan(0);
+  expect(fetched).toEqual([]);
 });
 
 test('no uncaught errors in the window', async () => {

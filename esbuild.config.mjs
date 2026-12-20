@@ -3,7 +3,7 @@ import { gzippedWasm } from './scripts/gzipped-wasm.mjs';
 
 const isProd = process.argv[2] === 'production';
 
-const context = await esbuild.context({
+const script = await esbuild.context({
     entryPoints: ['src/main.ts'],
     bundle: true,
     // Obsidian + Electron built-ins are provided at runtime; don't bundle them.
@@ -26,11 +26,21 @@ const context = await esbuild.context({
     outfile: 'main.js',
 });
 
+const styles = await esbuild.context({
+    entryPoints: ['src/styles.css'],
+    bundle: true,
+    loader: { '.woff2': 'dataurl' },
+    logLevel: 'info',
+    outfile: 'styles.css',
+});
+
+const contexts = [script, styles];
+
 if (isProd) {
-    await context.rebuild();
-    await context.dispose();
+    await Promise.all(contexts.map((c) => c.rebuild()));
+    await Promise.all(contexts.map((c) => c.dispose()));
     console.log('Build complete.');
 } else {
-    await context.watch();
+    await Promise.all(contexts.map((c) => c.watch()));
     console.log('Watching for changes...');
 }

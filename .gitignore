@@ -1,5 +1,6 @@
 node_modules/
 main.js
+/styles.css
 main.js.map
 settings.local.json
 test-results/
