@@ -9,6 +9,7 @@ ASSETS=(main.js manifest.json styles.css)
 for f in "${ASSETS[@]}"; do
     [ -f "$f" ] || { echo "Error: $f is missing — 'just build' makes it." >&2; exit 1; }
 done
+NOTES=$("$(dirname "$0")/changelog.sh" notes "$V")
 
 # --exit-code answers 2 for "no such tag"; anything else means origin was not reached.
 REMOTE=0
@@ -34,5 +35,5 @@ if gh release view "$V" >/dev/null 2>&1; then
     echo "· GitHub release $V exists"
 else
     # Publishing it starts the attest workflow, which rebuilds this tag and attests the assets.
-    gh release create "$V" --verify-tag --title "$V" --generate-notes "${ASSETS[@]}"
+    gh release create "$V" --verify-tag --title "$V" --notes-file - "${ASSETS[@]}" <<< "$NOTES"
 fi
