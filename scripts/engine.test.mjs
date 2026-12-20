@@ -28,6 +28,9 @@ test('the loader draws light and dark diagrams with the pinned engine', async ()
     });
     const { initVithanco } = await import(pathToFileURL(outfile).href);
     const render = await initVithanco();
-    assert.match(await render(VGL), /<svg/);
-    assert.match(await render(VGL, true), /<svg/);
+    for (const darkMode of [false, true]) {
+        const svg = await render(VGL, darkMode);
+        assert.match(svg, /<svg/);
+        assert.doesNotMatch(svg, /@import|url\(['"]?https?:/, 'a note must not fetch anything to show a diagram');
+    }
 });

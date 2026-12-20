@@ -1,5 +1,6 @@
 # The plugin releases on its own, like the engine it depends on:
 #   just release [patch|minor|major|X.Y.Z]   the version on main, pushed for CI to check
+#                                            needs what users would notice under Unreleased in CHANGELOG.md
 #   just publish                             once CI has passed: build, smoke, tag and GitHub release, which Obsidian reads
 
 default:
@@ -16,15 +17,18 @@ build:
 test:
     npm test
     ./scripts/publish.test.sh
+    ./scripts/changelog.test.sh
 
 # Put the next version on main and push it, so CI checks the release commit. BUMP: patch|minor|major or X.Y.Z.
 release bump='patch': _on-origin-main
     #!/usr/bin/env bash
     set -euo pipefail
+    ./scripts/changelog.sh notes Unreleased >/dev/null
     npm version --no-git-tag-version "{{bump}}" >/dev/null
     V=$(node -p "require('./package.json').version")
     node scripts/set-version.mjs "$V"
-    git commit -q -m "chore: release $V" manifest.json versions.json package.json package-lock.json
+    ./scripts/changelog.sh release "$V"
+    git commit -q -m "chore: release $V" CHANGELOG.md manifest.json versions.json package.json package-lock.json
     git push -q origin main
     echo "✓ main carries $V. Next, once CI has passed on it:  just publish"
 
